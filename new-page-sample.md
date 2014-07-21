@@ -44,20 +44,22 @@ Note: if you do see the [E] next to the rabbitmq_mqtt then your plugin is enable
 ## Rabbit MQTT Plugin settings
 The MQTT plugin can be can be configured via the rabbitmq.config file and this is covered here: http://www.rabbitmq.com/mqtt.html.  
 The settings for the MQTT plugin that Spring XD are concerned about are as follows:
-1) allow_anonymous  Determines if the user must supply a user name or password.  If true then the plugin will use the default_user and default password enumerated below.  If false the Spring XD source or sink must provide the username and password  Default: true
-2) default_user  If allow_anonymous is set to true then this will set the user for anonymous clients.  Default: guest
-3) default_password If allow_anonymous is set to true then this will set the password for anonymous clients.  Default: guest 
-4) exchange - The name of the exchange that will route all MQTT messages to a the  queues. Default: amq.topic
-6) tcp_listeners - host and port that rabbit will monitor for MQTT messages. Default: 1883
+
+1. allow_anonymous  Determines if the user must supply a user name or password.  If true then the plugin will use the default_user and default password enumerated below.  If false the Spring XD source or sink must provide the username and password  Default: true
+2. default_user  If allow_anonymous is set to true then this will set the user for anonymous clients.  Default: guest
+3. default_password If allow_anonymous is set to true then this will set the password for anonymous clients.  Default: guest 
+4. exchange - The name of the exchange that will route all MQTT messages to a the  queues. Default: amq.topic
+6. tcp_listeners - host and port that rabbit will monitor for MQTT messages. Default: 1883
 
 Out of the box the Spring XD MQTT source and sink currently works with the MQTT plugin defaults without any configuration.  
 
 ## MQTT Source
 When Spring XD deploys the  MQTT source module, a message queue is created along with the necessary binding on RabbitMQ.  The message queue that is created will have the name structure ```[mqtt-subscription-][client_id][srcqos1]```. 
 * mqtt-subscription- Queues created for MQTT subscribers will have names starting with mqtt-subscription.
-* client-id is the client-id specified by the MQTT source module, the default is xd.mqtt.client.id
+* client-id is the client-id specified by the MQTT source module, the default is ```xd.mqtt.client.id```
 * srcqos1 - The QoS level for the queue.
 The MQTT source module also generates the binding from the amq.topic to the message queue by setting the routing key to the topic specified by the MQTT module definition.  The default topic for the MQTT source module is ```xd.mqtt.test```.
+
 ### Example 1: Using defaults
 To show this in detail let us create the following stream: ```stream create mqtt-in --definition “mqtt|log” --deploy```.  In this example stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` will be created and a binding for the topic (routing key) ```xd.mqtt.test``` will be created.  
 
@@ -79,12 +81,15 @@ In the log you should see:
 In this scenario we want to setup a MQTT Source Module to retrieve messages that may come in from different topics.  So lets pretend that we want to monitor all the infusion machines at a medical facility.  Our monitor wants to log all messages that notify us that a machine has completed its task or if a machine in need of  maintenance.  
 
 In this case it would look like this:
+
+```
 #Create a simulated device that will dispatch a patient alert message
 stream create --name patientAlert --definition "http|rabbit --exchange='amq.topic' --routingKey='''patient.alert'''" --deploy
 #Create a simulated device that will dispatch a patient notification message
 stream create --name patientNotification --definition "http --port=9005|rabbit --exchange='amq.topic' --routingKey='''patient.notification'''" --deploy
 # create our monitor that will capture the mqtt traffic.
 stream create --name patientMonitor --definition "mqtt --topics=patient.alert,patient.notification |log" --deploy
+```
 
 Now lets dispatch messages to both topics:
 http post --target http://localhost:9005  --data 'infusion complete'
@@ -95,16 +100,24 @@ In the log you should see:
 
 ## MQTT Sink
 The MQTT sink module will publish messages for a topic to the broker for a specific topic.  
-Rabbit MQTT support for the following settings
+
+### Rabbit MQTT support for the following settings
 qos - The default is 1, meaning that it will guarantee that the message will be delivered at least 1
 Rabbit supports qos of 0 (delivered at most once) or 1 (at least once) .  Rabbit will only grant subscriptions up to qos 1.  
 Retained flag is not supported
-Example 1: Using defaults
+
+### Example 1: Using defaults
 In this example we will create a stream that will publish a message to topic using the defaults: 
+
+```
 stream create mqtt-out --definition “http|mqtt” --deploy
 stream create mqtt-in --definition”mqtt|log” 
+```
+
 This stream will receive messages to port 9000 on the machine that the http source module is deployed and then the mqtt will publish the information to a rabbit instance on the localhost.  The message will be routed to the queue (mqtt-subscription-xd.mqtt.client.id.srcqos1) that was created by MQTT source module and then, the message will be delivered to the MQTT source module.
 
-So the output will look something like this, if you did a http post --data ‘hello world’
-14:03:57,340  INFO MQTT Call: xd.mqtt.client.id.src sink.mqtt-in - hello world
+So the output will look something like this, if you execute a ```http post --data ‘hello world’```
 
+```
+14:03:57,340  INFO MQTT Call: xd.mqtt.client.id.src sink.mqtt-in - hello world
+```
