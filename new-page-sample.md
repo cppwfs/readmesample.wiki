@@ -1,6 +1,7 @@
 # MQTT
 MQTT(MQ for telemetry transport) is a machine to machine connectivity protocol. It is a lightweight pub/sub protocol for devices where bandwidth and battery power are at a premium.  This purpose of this document is to show you how to: enable the MQTT plugin, setup a Spring XD MQTT source and Spring MQTT sink. 
-Note:  This document assumes that you have a RabbitMQ installed and running.  If you don’t have RabbitMQ available already you can download it from http://www.rabbitmq.com/download.html.   From this point you can read the installation instructions (located on the right side of the page) by selecting the operating system where Rabbit will be deployed.
+Note:  This document assumes that you have a RabbitMQ installed and running.  If you don’t have RabbitMQ available already you can download it from http://www.rabbitmq.com/download.html.   
+
 # Setting up MQTT on RabbitMQ
 If you are using RabbitMQ 3.3.4 or above then the MQTT plugin is already included with your deployment, however it is inactive.  
 To Activate:
@@ -58,12 +59,13 @@ When Spring XD deploys the  MQTT source module, a message queue is created along
 * mqtt-subscription- Queues created for MQTT subscribers will have names starting with mqtt-subscription.
 * client-id is the client-id specified by the MQTT source module, the default is ```xd.mqtt.client.id```
 * srcqos1 - The QoS level for the queue.
-The MQTT source module also generates the binding from the amq.topic to the message queue by setting the routing key to the topic specified by the MQTT module definition.  The default topic for the MQTT source module is ```xd.mqtt.test```.
+
+The MQTT source module also generates the binding from the amq.topic to the message queue via the routing key (topic).  The default topic for the MQTT source module is ```xd.mqtt.test```.
 
 ### Example 1: Using defaults
 To show this in detail let us create the following stream: ```stream create mqtt-in --definition “mqtt|log” --deploy```.  In this example stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` will be created and a binding for the topic (routing key) ```xd.mqtt.test``` will be created.  
-
-Thus any message sent with the topic, ```xd.mqtt.test``` will be sent to the ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` message queue and thus picked up by the Spring XD MQTT module and then written to log.  
+![](	 https://s3.amazonaws.com/XDZipImages/basicmqttflow+(2).png)
+Thus any message published with the topic, ```xd.mqtt.test``` will be sent to the ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` message queue and thus picked up by the Spring XD MQTT module and then written to log.  
 So to exercise the stream created we can write the following:
 
 ```
@@ -79,7 +81,7 @@ In the log you should see:
 
 ### Example 2: Monitoring different topics. 
 In this scenario we want to setup a MQTT Source Module to retrieve messages that may come in from different topics.  So lets pretend that we want to monitor all the infusion machines at a medical facility.  Our monitor wants to log all messages that notify us that a machine has completed its task or if a machine in need of  maintenance.  
-
+![](https://s3.amazonaws.com/XDZipImages/mqtt+simple+2.png)
 In this case it would look like this:
 
 ```
@@ -92,19 +94,26 @@ stream create --name patientMonitor --definition "mqtt --topics=patient.alert,pa
 ```
 
 Now lets dispatch messages to both topics:
+
+```
 http post --target http://localhost:9005  --data 'infusion complete'
 http post --data 'pump failure'
+```
+
 In the log you should see:
+
+```
 10:25:21,403  INFO MQTT Call: xd.mqtt.client.id.src sink.patientMonitor - infusion complete
 10:25:46,226  INFO MQTT Call: xd.mqtt.client.id.src sink.patientMonitor - pump failure
+```
 
 ## MQTT Sink
 The MQTT sink module will publish messages for a topic to the broker for a specific topic.  
 
-### Rabbit MQTT support for the following settings
-qos - The default is 1, meaning that it will guarantee that the message will be delivered at least 1
+### Note:  Rabbit MQTT support for the following settings
+* qos - The default is 1, meaning that it will guarantee that the message will be delivered at least 1
 Rabbit supports qos of 0 (delivered at most once) or 1 (at least once) .  Rabbit will only grant subscriptions up to qos 1.  
-Retained flag is not supported
+* Retained flag is not supported
 
 ### Example 1: Using defaults
 In this example we will create a stream that will publish a message to topic using the defaults: 
