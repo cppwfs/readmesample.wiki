@@ -112,7 +112,7 @@ In the log you should see:
 The MQTT sink module will publish messages for a topic to the broker for a specific topic.  
 
 ### Note:  Rabbit MQTT support for the following settings
-* qos - The default is 1, meaning that it will guarantee that the message will be delivered at least 1
+* qos - The default is 1, meaning that it will guarantee that the message will be delivered at least once.
 Rabbit supports qos of 0 (delivered at most once) or 1 (at least once) .  Rabbit will only grant subscriptions up to qos 1.  
 * Retained flag is not supported
 
@@ -124,7 +124,9 @@ stream create mqtt-out --definition “http|mqtt” --deploy
 stream create mqtt-in --definition”mqtt|log” 
 ```
 
-This stream will receive messages to port 9000 on the machine that the http source module is deployed and then the mqtt will publish the information to a rabbit instance on the localhost.  The message will be routed to the queue (mqtt-subscription-xd.mqtt.client.id.srcqos1) that was created by MQTT source module and then, the message will be delivered to the MQTT source module.
+This mqtt-out stream will receive http messages to port 9000 on localhost and then the mqtt will publish the information to a rabbit instance on the localhost.  The message will be routed to the queue (mqtt-subscription-xd.mqtt.client.id.srcqos1) that was created by MQTT source module and then, the message will be delivered to the MQTT source module.
+
+![](https://s3.amazonaws.com/XDZipImages/sinkbasicmqttflow.png)
 
 So the output will look something like this, if you execute a ```http post --data ‘hello world’```
 
