@@ -6,38 +6,42 @@ If you are using RabbitMQ 3.3.4 or above then the MQTT plugin is already include
 To Activate:
 
 1. Shutdown the Rabbit MQ instance
-2. cd $RABBIT_HOME/sbin/rabbitmq-plugins list
-```
-...
-[ ] rabbitmq_federation_management    3.3.4
-[E] rabbitmq_management               3.3.4
-[e] rabbitmq_management_agent         3.3.4
-[ ] rabbitmq_management_visualiser    3.3.4
-[ ] rabbitmq_mqtt                     3.3.4
-[ ] rabbitmq_shovel                   3.3.4
-[ ] rabbitmq_shovel_management        3.3.4
-…
-```
+2. $RABBIT_HOME/sbin/rabbitmq-plugins list
+  
+  ```
+  ...
+  [ ] rabbitmq_federation_management    3.3.4
+  [E] rabbitmq_management               3.3.4
+  [e] rabbitmq_management_agent         3.3.4
+  [ ] rabbitmq_management_visualiser    3.3.4
+  [ ] rabbitmq_mqtt                     3.3.4
+  [ ] rabbitmq_shovel                   3.3.4
+  [ ] rabbitmq_shovel_management        3.3.4
+  …
+  ```  
+  
 3.  We see that the rabitt_mqtt does not have a [E] denoted next to it.  Thus it is not enabled.  
 Note: if you do see the [E] next to the rabbitmq_mqtt then your plugin is enabled and all you need to do is restart your RabbitMQ.
 4. Now enable rabbit_mqtt plugin
 5. Now Run: $RABBIT_HOME/sbin/rabbitmq-plugins enable rabbitmq_mqtt
 6. Now run: $RABBIT_HOME/sbin/rabbitmq-plugins list
-```
-...
-[ ] rabbitmq_federation_management    3.3.4
-[E] rabbitmq_management               3.3.4
-[e] rabbitmq_management_agent         3.3.4
-[ ] rabbitmq_management_visualiser    3.3.4
-[E] rabbitmq_mqtt                     3.3.4
-[ ] rabbitmq_shovel                   3.3.4
-[ ] rabbitmq_shovel_management        3.3.4
-...
-```
-7. Now we see that the rabbitmq_mqtt plugin is now active. 
+
+  ```
+  ...
+  [ ] rabbitmq_federation_management    3.3.4
+  [E] rabbitmq_management               3.3.4
+  [e] rabbitmq_management_agent         3.3.4
+  [ ] rabbitmq_management_visualiser    3.3.4
+  [E] rabbitmq_mqtt                     3.3.4
+  [ ] rabbitmq_shovel                   3.3.4
+  [ ] rabbitmq_shovel_management        3.3.4
+  ...
+  ```
+
+7. Now we see that the rabbitmq_mqtt plugin is now active.
 8. Restart your RabbitMQ.
 
-Rabbit MQTT Plugin settings
+## Rabbit MQTT Plugin settings
 The MQTT plugin can be can be configured via the rabbitmq.config file and this is covered here: http://www.rabbitmq.com/mqtt.html.  
 The settings for the MQTT plugin that Spring XD are concerned about are as follows:
 1) allow_anonymous  Determines if the user must supply a user name or password.  If true then the plugin will use the default_user and default password enumerated below.  If false the Spring XD source or sink must provide the username and password  Default: true
@@ -48,7 +52,7 @@ The settings for the MQTT plugin that Spring XD are concerned about are as follo
 
 Out of the box the Spring XD MQTT source and sink currently works with the MQTT plugin defaults without any configuration.  
 
-MQTT Source
+## MQTT Source
 When Spring XD deploys the  MQTT source module, a message queue is created along with the necessary binding on RabbitMQ.  The message queue that is created will have the name structure [mqtt-subscription-][client_id][srcqos1]. 
 mqtt-subscription- Queues created for MQTT subscribers will have names starting with mqtt-subscription.
 client-id is the client-id specified by the MQTT source module, the default is xd.mqtt.client.id
@@ -83,7 +87,7 @@ In the log you should see:
 10:25:21,403  INFO MQTT Call: xd.mqtt.client.id.src sink.patientMonitor - infusion complete
 10:25:46,226  INFO MQTT Call: xd.mqtt.client.id.src sink.patientMonitor - pump failure
 
-MQTT Sink
+## MQTT Sink
 The MQTT sink module will publish messages for a topic to the broker for a specific topic.  
 Rabbit MQTT support for the following settings
 qos - The default is 1, meaning that it will guarantee that the message will be delivered at least 1
