@@ -1,6 +1,7 @@
 # MQTT
-MQTT(MQ for telemetry transport) is a machine to machine connectivity protocol. It is a lightweight pub/sub protocol for devices where bandwidth and battery power are at a premium.  This purpose of this document is to show you how to: enable the MQTT plugin, setup a Spring XD MQTT source and Spring MQTT sink. 
-Note:  This document assumes that you have a RabbitMQ installed and running.  If you don’t have RabbitMQ available already you can download it from http://www.rabbitmq.com/download.html.   
+MQTT(MQ for telemetry transport) is a machine to machine connectivity protocol. It is a lightweight pub/sub protocol for devices where bandwidth and battery power are at a premium.  This purpose of this document is to show you how to: enable the RabbitMQ MQTT plugin, setup a Spring XD MQTT source and Spring MQTT sink. 
+
+NOTE:  This document assumes that you have a RabbitMQ installed and running.  If you don’t have RabbitMQ available already you can download it from http://www.rabbitmq.com/download.html.   
 
 # Setting up MQTT on RabbitMQ
 If you are using RabbitMQ 3.3.4 or above then the MQTT plugin is already included with your deployment, however it is inactive.  
@@ -24,8 +25,8 @@ To Activate:
 3.  We see that the rabitt_mqtt does not have a [E] denoted next to it.  Thus it is not enabled.  
 Note: if you do see the [E] next to the rabbitmq_mqtt then your plugin is enabled and all you need to do is restart your RabbitMQ.
 4. Now enable rabbit_mqtt plugin
-5. Now Run: $RABBIT_HOME/sbin/rabbitmq-plugins enable rabbitmq_mqtt
-6. Now run: $RABBIT_HOME/sbin/rabbitmq-plugins list
+  5. Run: $RABBIT_HOME/sbin/rabbitmq-plugins enable rabbitmq_mqtt
+  6. Run: $RABBIT_HOME/sbin/rabbitmq-plugins list
 
   ```
   ...
@@ -39,7 +40,7 @@ Note: if you do see the [E] next to the rabbitmq_mqtt then your plugin is enable
   ...
   ```
 
-7. Now we see that the rabbitmq_mqtt plugin is now active.
+   7. Now we see that the rabbitmq_mqtt plugin is now active.
 8. Restart your RabbitMQ.
 
 ## Rabbit MQTT Plugin settings
@@ -63,7 +64,7 @@ When Spring XD deploys the  MQTT source module, a message queue is created along
 The MQTT source module also generates the binding from the amq.topic to the message queue via the routing key (topic).  The default topic for the MQTT source module is ```xd.mqtt.test```.
 
 ### Example 1: Using defaults
-To show this in detail let us create the following stream: ```stream create mqtt-in --definition “mqtt|log” --deploy```.  In this example stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` will be created and a binding for the topic (routing key) ```xd.mqtt.test``` will be created.  
+To show this in detail let us create the following stream: ```stream create mqtt-in --definition “mqtt|log” --deploy```.  In this example the stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` and a binding for the topic (routing key) ```xd.mqtt.test``` will be created.  
 ![](	 https://s3.amazonaws.com/XDZipImages/basicmqttflow+(2).png)
 Thus any message published with the topic, ```xd.mqtt.test``` will be sent to the ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` message queue and thus picked up by the Spring XD MQTT module and then written to log.  
 So to exercise the stream created we can write the following:
