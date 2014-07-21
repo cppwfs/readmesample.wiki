@@ -53,23 +53,29 @@ The settings for the MQTT plugin that Spring XD are concerned about are as follo
 Out of the box the Spring XD MQTT source and sink currently works with the MQTT plugin defaults without any configuration.  
 
 ## MQTT Source
-When Spring XD deploys the  MQTT source module, a message queue is created along with the necessary binding on RabbitMQ.  The message queue that is created will have the name structure [mqtt-subscription-][client_id][srcqos1]. 
-mqtt-subscription- Queues created for MQTT subscribers will have names starting with mqtt-subscription.
-client-id is the client-id specified by the MQTT source module, the default is xd.mqtt.client.id
-srcqos1 - The QoS level for the queue.
-The MQTT source module also generates the binding from the amq.topic to the message queue by setting the routing key to the topic specified by the MQTT module definition.  The default topic for the MQTT source module is xd.mqtt.test.
-Example 1: Using defaults
-To show this in detail let us create the following stream: stream create mqtt-in --definition “mqtt|log” --deploy .  In this example stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named mqtt-subscription-xd.mqtt.client.id.srcqos1 will be created and a binding for the topic (routing key)  xd.mqtt.test will be created.  
+When Spring XD deploys the  MQTT source module, a message queue is created along with the necessary binding on RabbitMQ.  The message queue that is created will have the name structure ```[mqtt-subscription-][client_id][srcqos1]```. 
+* mqtt-subscription- Queues created for MQTT subscribers will have names starting with mqtt-subscription.
+* client-id is the client-id specified by the MQTT source module, the default is xd.mqtt.client.id
+* srcqos1 - The QoS level for the queue.
+The MQTT source module also generates the binding from the amq.topic to the message queue by setting the routing key to the topic specified by the MQTT module definition.  The default topic for the MQTT source module is ```xd.mqtt.test```.
+### Example 1: Using defaults
+To show this in detail let us create the following stream: ```stream create mqtt-in --definition “mqtt|log” --deploy```.  In this example stream will retrieve MQTT messages from RabbitMQ and write the content to Spring XD’s log.  So on RabbitMQ a message queue named ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` will be created and a binding for the topic (routing key) ```xd.mqtt.test``` will be created.  
 
-Thus any message sent with the topic, xd.mqtt.test will be sent to the mqtt-subscription-xd.mqtt.client.id.srcqos1 message queue and thus picked up by the Spring XD MQTT module and then written to log.  
+Thus any message sent with the topic, ```xd.mqtt.test``` will be sent to the ```mqtt-subscription-xd.mqtt.client.id.srcqos1``` message queue and thus picked up by the Spring XD MQTT module and then written to log.  
 So to exercise the stream created we can write the following:
 
+```
 stream create --name rabbittest --definition "http|rabbit --exchange='amq.topic' --routingKey='''xd.mqtt.test'''" --deploy
 http post --data 'hello world'
+```
 
 In the log you should see:
-09:53:34,487  INFO MQTT Call: xd.mqtt.client.id.src sink.foo - hello world
-Example 2: Monitoring different topics. 
+
+```
+09:53:34,487  INFO MQTT Call: xd.mqtt.client.id.src sink.mqtt-in - hello world
+```
+
+### Example 2: Monitoring different topics. 
 In this scenario we want to setup a MQTT Source Module to retrieve messages that may come in from different topics.  So lets pretend that we want to monitor all the infusion machines at a medical facility.  Our monitor wants to log all messages that notify us that a machine has completed its task or if a machine in need of  maintenance.  
 
 In this case it would look like this:
