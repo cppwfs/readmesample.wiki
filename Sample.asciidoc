@@ -978,13 +978,13 @@ $$topic$$:: $$kafka topic name$$ *($$String$$, default: `<stream name>`)*
 $$zkconnect$$:: $$zookeeper connect string$$ *($$String$$, default: `localhost:2181/kafka`)*
 //$source.kafka
 
-
-[[jdbc]]
-=== JDBC
 Configure a stream:
 ----
 xd:> stream create myKafkaSource --definition "kafka --zkconnect=localhost:2181 --topic=mytopic | log" --deploy
 ----
+
+[[jdbc]]
+=== JDBC
 
 This source module supports the ability to ingest data directly from various databases.  
 It does this by querying the database and sending the results as messages to the stream.
