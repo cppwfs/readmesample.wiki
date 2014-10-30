@@ -991,15 +991,16 @@ It does this by querying the database and sending the results as messages to the
 
 Configure a stream with a jdbc source using a query:
 ----
-stream create foo --definition "jdbc --fixedDelay=1 --split=1 --url=jdbc:hsqldb:hsql://localhost:9101/xdjob --query='select * from testfoo' |log" --deploy
+xd:> stream create foo --definition "jdbc --fixedDelay=1 --split=1 --url=jdbc:hsqldb:hsql://localhost:9101/xdjob --query='select * from testfoo' |log" --deploy
 ----  
 In the example above the user will be polling the testfoo table to retrieve all the rows in the table once a second until the stream is undeployed or destroyed.
 
 Configure a stream with a jdbc source using a query and update:
 ----
-stream create foo --definition "jdbc --fixedDelay=1 --split=1 --url=jdbc:hsqldb:hsql://localhost:9101/xdjob --query='select * from testfoo where tag = 0' --update='update testfoo set tag=1 where fooid in (:fooid)'|log" --deploy
+xd:> stream create foo --definition "jdbc --fixedDelay=1 --split=1 --url=jdbc:hsqldb:hsql://localhost:9101/xdjob --query='select * from testfoo where tag = 0' --update='update testfoo set tag=1 where fooid in (:fooid)'|log" --deploy
 ----  
 In the example above the user will be polling the testfoo table to retrieve rows in the table that have a "tag" of zero.  The update will set the value of tag to 1 for the rows that were retrieved.
+
 
 //^source.jdbc
 //$source.jdbc
